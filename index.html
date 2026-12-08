@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gipfelsturm – Spielstand wird übernommen</title>
+<style>html,body{margin:0;height:100%;background:#0a1424;color:#e8eef6;font:16px/1.5 system-ui,sans-serif}body{display:grid;place-items:center;text-align:center;padding:16px}a{color:inherit}</style>
+</head>
+<body>
+<p>Dein Spielstand wird zur neuen Adresse übernommen.<br><a href="https://gipfelsturm.scirostudios.com/">Weiter zu Gipfelsturm</a></p>
+<script>
+// Gipfelsturm lief bis zum 7.12.2026 hier unter nonuss.github.io/gipfelsturm. Diese Seite liegt auf derselben Adresse
+// (nonuss.github.io) und kann darum den alten Spielstand aus dem Browser lesen. Sie schickt ihn im Adress-Anhang an das
+// Spiel auf gipfelsturm.scirostudios.com zurück. Es wird nichts an einen Server gesendet und hier nichts gelöscht.
+(function () {
+  var BASE = 'https://gipfelsturm.scirostudios.com/', MAX = 600000;
+  var back = new URLSearchParams(location.search).get('zurueck') || BASE;
+  if (back.indexOf(BASE) !== 0) back = BASE;   // nur zurück zum Spiel, nirgendwo sonst hin
+  var enc = function (o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))); };
+  var out = {}, ghosts = [], n = 0;
+  try {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (!/^(gipfelsturm_|gs_)/.test(k)) continue;
+      var v = localStorage.getItem(k);
+      if (k.indexOf('gipfelsturm_ghost_') === 0 && k !== 'gipfelsturm_ghost_') ghosts.push([k, v]); else { out[k] = v; n++; }
+    }
+  } catch (e) { /* Speicher gesperrt */ }
+  if (!n) { location.replace(back + '#umzug-leer'); return; }
+  // Geister der Bestzeit (groß) nur, solange die Adresse nicht zu lang wird; die kleinsten zuerst
+  ghosts.sort(function (a, b) { return a[1].length - b[1].length; });
+  var data = enc(out);
+  for (var j = 0; j < ghosts.length; j++) {
+    out[ghosts[j][0]] = ghosts[j][1];
+    var d2 = enc(out);
+    if (d2.length > MAX) { delete out[ghosts[j][0]]; break; }
+    data = d2;
+  }
+  location.replace(back + '#umzug=' + data);
+})();
+</script>
+</body>
+</html>
